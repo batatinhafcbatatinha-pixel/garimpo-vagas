@@ -2,6 +2,8 @@
 const { fetchText, htmlToText, pool } = require('../lib/http');
 
 const TERMS = ['desenvolvedor', 'programador', 'developer', 'desenvolvedora', 'software', 'front-end', 'back-end', 'full stack', 'estágio desenvolvimento'];
+// Banco de talentos só aparece buscando por ele: as vagas de dev são separadas depois pelo filtro de TI.
+const TALENT_TERMS = [['banco de talentos', 9], ['banco de talentos desenvolvedor', 2], ['banco de talentos tecnologia', 2], ['banco de talentos ti', 1]];
 const MODES = { remote: 'remote', hybrid: 'hybrid', 'on-site': 'onsite' };
 
 async function searchPage(params) {
@@ -32,6 +34,10 @@ module.exports = {
       queries.push({ q: `term=${term} junior&workplaceTypes[]=remote`, pages: 4 });
       queries.push({ q: `term=${term} jr&workplaceTypes[]=remote`, pages: 2 });
     }
+    for (const [term, pages] of TALENT_TERMS) {
+      queries.push({ q: `term=${term}&state=Rio Grande do Sul&city=Porto Alegre`, pages });
+      queries.push({ q: `term=${term}&workplaceTypes[]=remote`, pages });
+    }
     let done = 0;
     const errors = [];
     const results = await pool(queries, 4, async ({ q, pages }) => {
@@ -56,6 +62,7 @@ module.exports = {
       url: j.jobUrl,
       publishedAt: j.publishedDate || null,
       description: htmlToText(j.description).slice(0, 6000),
+      talentPoolHint: /talent_pool/.test(j.type),
       levelHint: /internship/.test(j.type) ? 'estagio' : /trainee|apprentice/.test(j.type) ? 'trainee' : null,
     }));
   },

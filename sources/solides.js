@@ -5,6 +5,8 @@ const { fetchText, htmlToText, pool, sleep } = require('../lib/http');
 const BASE = 'https://vagas.solides.com.br';
 const TAKE = 25; // acima disso a API responde "Failed to fetch vacancies"
 const TERMS = ['desenvolvedor', 'programador', 'developer', 'software', 'front-end', 'back-end', 'full stack', 'estágio desenvolvimento', 'estágio ti'];
+// Banco de talentos só aparece buscando por ele; `pages` aqui vale para os dois lugares.
+const TALENT_TERMS = [['banco de talentos', 5]];
 const PLACES = [
   { qs: 'locations=' + encodeURIComponent('Porto Alegre - RS'), pages: 2 },
   { qs: 'jobsType=remoto', pages: 3, remote: true },
@@ -81,7 +83,10 @@ module.exports = {
   name: 'Sólides',
   parse,
   async fetchJobs(progress) {
-    const queries = PLACES.flatMap((p) => TERMS.map((t) => ({ p, t })));
+    const queries = PLACES.flatMap((p) => [
+      ...TERMS.map((t) => ({ p, t })),
+      ...TALENT_TERMS.map(([t, pages]) => ({ p: { ...p, pages }, t })),
+    ]);
     let done = 0;
     const errors = [];
     const results = await pool(queries, 3, async ({ p, t }) => {
