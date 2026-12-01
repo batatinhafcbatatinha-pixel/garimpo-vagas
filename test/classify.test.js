@@ -151,3 +151,16 @@ test('vagas exclusivas para mulheres', () => {
   assert.equal(isWomenOnly('Desenvolvedor', 'Temos o grupo Women in Experian e aderimos ao movimento Elas Lideram 2030 com a ONU Mulheres.'), false);
   assert.equal(isWomenOnly('Desenvolvedor', 'Nossas vagas são abertas a todas as pessoas, inclusive mulheres.'), false);
 });
+
+test('banco de talentos', () => {
+  const { isTalentPool, enrich } = require('../lib/classify');
+  assert.equal(isTalentPool('Banco de Talentos | Pessoa Desenvolvedora Marketing Cloud'), true);
+  assert.equal(isTalentPool('[BANCO DE TALENTOS] Desenvolvedor(a) Full Stack'), true);
+  assert.equal(isTalentPool('Pessoa Desenvolvedora .NET Sênior (Banco de Talento)'), true);
+  assert.equal(isTalentPool('Desenvolvedor Java - Cadastro Reserva'), true);
+  assert.equal(isTalentPool('Não encontrou nenhuma vaga em seu perfil? Envie seu CV mesmo assim!'), true);
+  assert.equal(isTalentPool('Desenvolvedor Java', true), true); // Gupy: tipo talent pool
+  assert.equal(isTalentPool('Desenvolvedor Java Júnior'), false);
+  assert.equal(isTalentPool('Analista de Talentos Humanos'), false);
+  assert.equal(enrich({ title: 'Banco de Talentos - Dev', description: '' }).talentPool, true);
+});
