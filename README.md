@@ -1,5 +1,8 @@
 # Garimpo
 
+**Português (Brasil)** | [English](docs/README.en.md)
+
+
 Indexador local de vagas de dev júnior e de concursos públicos de TI. Mostra tudo em um site com filtros, em duas abas:
 
 - **Vagas:** Gupy, LinkedIn, InfoJobs, Glassdoor, Indeed, Sólides, Catho, Empregos.com.br, Vagas.com, BNE, GeekHunter, Programathor, Remotar, Trampos, 99jobs e APInfo
