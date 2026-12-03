@@ -22,6 +22,10 @@ test('vaga de dev', () => {
   assert.equal(isDevJob('Programador Junior'), true);
   assert.equal(isDevJob('Desenvolvedor de Negócios - RS'), false);
   assert.equal(isDevJob('Auxiliar de cozinha'), false);
+  assert.equal(isDevJob('Banco de Talentos | Área de Inteligência Artificial'), true);
+  assert.equal(isDevJob('Engenheiro(a) de Machine Learning'), true);
+  assert.equal(isDevJob('Especialista em IA Generativa'), true);
+  assert.equal(isDevJob('Vendedor de Loja'), false);
 });
 
 test('escolaridade: exige superior', () => {
