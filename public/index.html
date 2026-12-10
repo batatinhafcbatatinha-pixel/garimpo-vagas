@@ -304,6 +304,16 @@ html.no-gap .brand > *, html.no-gap .btn > *, html.no-gap .src > *, html.no-gap 
     </div>
 
     <div class="group">
+      <h3>Área</h3>
+      <div class="chips" data-set="area">
+        <label class="chip"><input type="checkbox" value="dev"><span>Desenvolvimento <small data-count="dev"></small></span></label>
+        <label class="chip"><input type="checkbox" value="ti"><span>TI / Suporte <small data-count="ti"></small></span></label>
+        <label class="chip"><input type="checkbox" value="ai"><span>IA / Dados <small data-count="ai"></small></span></label>
+      </div>
+      <div class="src-hint">Sem nada marcado, mostra todas as áreas.</div>
+    </div>
+
+    <div class="group">
       <h3>Escolaridade</h3>
       <label class="switch"><input type="checkbox" id="semSuperior"><div>Sem exigir ensino superior<small>Esconde vagas que pedem graduação (completa ou cursando).</small></div></label>
       <label class="switch"><input type="checkbox" id="exigeMedioTecnico"><div>Obrigatório citar ensino médio ou técnico<small>Só vagas que dizem com todas as letras que aceitam médio ou técnico.</small></div></label>
@@ -317,7 +327,7 @@ html.no-gap .brand > *, html.no-gap .btn > *, html.no-gap .src > *, html.no-gap 
 
     <div class="group">
       <h3>Mais</h3>
-      <label class="switch"><input type="checkbox" id="soDev"><div>Só vagas de desenvolvimento / TI<small>Tira jovem aprendiz, vendas e afins que vêm junto nas buscas.</small></div></label>
+      <label class="switch"><input type="checkbox" id="soDev"><div>Só vagas de TI e IA<small>Desenvolvimento, suporte/infraestrutura, dados e inteligência artificial. Tira jovem aprendiz, vendas e afins que vêm junto nas buscas.</small></div></label>
       <label class="switch"><input type="checkbox" id="semIngles"><div>Esconder vagas em inglês<small>Descrição (ou título, quando não tem descrição) escrita em inglês.</small></div></label>
       <label class="switch"><input type="checkbox" id="semPcd"><div>Esconder vagas exclusivas PCD<small>Vagas afirmativas ou só para pessoas com deficiência.</small></div></label>
       <label class="switch"><input type="checkbox" id="semMulheres"><div>Esconder vagas exclusivas para mulheres<small>Vagas afirmativas ou só para mulheres.</small></div></label>
@@ -448,7 +458,7 @@ const { norm, parseQuery, matchesQuery } = JobSearch;
 
 // ---------- estado ----------
 const DEFAULTS = {
-  q: '', local: ['poa', 'remoto'], nivel: ['junior'], fonte: null, // null = todos os sites
+  q: '', local: ['poa', 'remoto'], nivel: ['junior'], area: ['dev', 'ti', 'ai'], fonte: null, // null = todos os sites
   semSuperior: true, exigeMedioTecnico: false, comSalario: false, salMin: '', soDev: true, semIngles: true, semPcd: true, semMulheres: true, semBancoTalentos: false, remotoConfirmado: true, soNovas: false, dias: '0', sort: 'recentes',
 };
 const store = {
@@ -485,6 +495,7 @@ const Hidden = marks('hidden');
 const MQ = { candidaturas: '', escondidas: '' }; // busca dentro das abas Candidaturas e Escondidas
 
 const LEVEL_LABEL = { junior: 'Júnior', trainee: 'Trainee', estagio: 'Estágio', pleno: 'Pleno', senior: 'Sênior', 'nao-informado': 'Nível não informado' };
+const AREA_LABEL = { dev: 'Desenvolvimento', ti: 'TI / Suporte', ai: 'IA / Dados' };
 const SRC_LABEL = {
   gupy: 'Gupy', linkedin: 'LinkedIn', infojobs: 'InfoJobs', glassdoor: 'Glassdoor', indeed: 'Indeed', solides: 'Sólides', catho: 'Catho',
   empregoscombr: 'Empregos.com.br', vagascom: 'Vagas.com', bne: 'BNE', geekhunter: 'GeekHunter', programathor: 'Programathor',
@@ -512,6 +523,7 @@ function passes(j, parsed, skip) {
     if (!levels.includes(j.level)) return false;
   }
   if (skip !== 'local' && !j._loc.some((l) => F.local.includes(l))) return false;
+  if (skip !== 'area' && F.area && F.area.length && !(j.areas || []).some((a) => F.area.includes(a))) return false;
   if (skip !== 'fonte' && F.fonte && !F.fonte.includes(j.source) && !(j.alsoOn || []).some((s) => F.fonte.includes(s))) return false;
   if (F.soDev && !j.isDev) return false;
   if (F.semIngles && j.isEnglish) return false;
@@ -559,6 +571,7 @@ function card(j) {
     isNew(j) ? '<span class="tag new">Nova</span>' : '',
     j.salary.informado ? `<span class="tag money">${esc(j.salary.texto)}</span>` : '',
     `<span class="tag ${j.level === 'junior' ? 'info' : ''}">${LEVEL_LABEL[j.level]}</span>`,
+    ...(j.areas || []).map((a) => `<span class="tag" title="Área da vaga">${AREA_LABEL[a]}</span>`),
     j.talentPool ? '<span class="tag warn" title="Cadastro para vagas futuras, não uma vaga aberta agora">Banco de talentos</span>' : '',
     `<span class="tag ${eduCls}">${eduLabel}</span>`,
     j.workMode ? `<span class="tag"${j.workModeUnconfirmed ? ' title="O LinkedIn listou como remota, mas a descrição não confirma"' : ''}>${MODE[j.workMode]}${j.workModeUnconfirmed ? '?' : ''}</span>` : '',
@@ -595,6 +608,7 @@ function render() {
   for (const j of DATA.jobs) {
     if (passes(j, parsed, 'local')) for (const l of j._loc) counts[l] = (counts[l] || 0) + 1;
     if (passes(j, parsed, 'nivel')) counts[j.level] = (counts[j.level] || 0) + 1;
+    if (passes(j, parsed, 'area')) for (const a of j.areas || []) counts[a] = (counts[a] || 0) + 1;
     if (passes(j, parsed, 'fonte')) for (const s of new Set([j.source, ...(j.alsoOn || [])])) counts['src-' + s] = (counts['src-' + s] || 0) + 1;
   }
   document.querySelectorAll('[data-count]').forEach((el) => (el.textContent = counts[el.dataset.count] || 0));
@@ -710,7 +724,7 @@ function renderSourcesInto(wrap, n, sources, running) {
 // ---------- controles ----------
 function syncControls() {
   if (TAB === 'vagas') { $('#q').value = F.q; $('#searchBox').classList.toggle('has', !!F.q); }
-  for (const set of ['local', 'nivel']) document.querySelectorAll(`[data-set="${set}"] input`).forEach((i) => (i.checked = F[set].includes(i.value)));
+  for (const set of ['local', 'nivel', 'area']) document.querySelectorAll(`[data-set="${set}"] input`).forEach((i) => (i.checked = (F[set] || []).includes(i.value)));
   document.querySelectorAll('#fonteChips input').forEach((i) => (i.checked = !F.fonte || F.fonte.includes(i.value)));
   for (const id of ['semSuperior', 'exigeMedioTecnico', 'comSalario', 'soDev', 'semIngles', 'semPcd', 'semMulheres', 'semBancoTalentos', 'remotoConfirmado', 'soNovas']) $('#' + id).checked = F[id];
   $('#salMin').value = F.salMin; $('#dias').value = F.dias; $('#sort').value = F.sort;

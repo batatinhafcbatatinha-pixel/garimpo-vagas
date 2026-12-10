@@ -34,7 +34,8 @@ Jobs appear while the update runs: each source that finishes is added to the lis
 - Without requiring a college degree
 - Must mention high school or technical education
 - Must state the salary, with a minimum value
-- Site, publication date, only new jobs, only development jobs
+- Area: development, IT/support (networks, infrastructure, security, BI) or AI/data (all checked by default)
+- Site, publication date, only new jobs, only IT and AI jobs
 - Hide jobs in English, PCD-only or women-only (all three come on by default)
 - Hide talent pool (off by default): sign-ups for future jobs, marked with the "Banco de talentos" tag
 

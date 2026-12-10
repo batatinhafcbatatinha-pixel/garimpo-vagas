@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyLevel, classifyEducation, classifySalary, classifyLocation, isDevJob } = require('../lib/classify');
+const { classifyLevel, classifyAreas, classifyEducation, classifySalary, classifyLocation, isDevJob } = require('../lib/classify');
 
 test('nível pelo título', () => {
   assert.equal(classifyLevel('Desenvolvedor(a) Júnior Fullstack'), 'junior');
@@ -26,6 +26,41 @@ test('vaga de dev', () => {
   assert.equal(isDevJob('Engenheiro(a) de Machine Learning'), true);
   assert.equal(isDevJob('Especialista em IA Generativa'), true);
   assert.equal(isDevJob('Vendedor de Loja'), false);
+  // TI, suporte e infraestrutura
+  assert.equal(isDevJob('Analista de Suporte N2'), true);
+  assert.equal(isDevJob('Analista de Suporte Técnico (SaaS)'), true);
+  assert.equal(isDevJob('Agente de Service Desk'), true);
+  assert.equal(isDevJob('Analista de Redes Jr'), true);
+  assert.equal(isDevJob('Analista de NOC - Júnior'), true);
+  assert.equal(isDevJob('Analista de Segurança da Informação'), true);
+  assert.equal(isDevJob('Analista de Cibersegurança Pleno'), true);
+  assert.equal(isDevJob('Analista de BI Pleno'), true);
+  assert.equal(isDevJob('Analista de Sistemas'), true);
+  // IA e dados
+  assert.equal(isDevJob('AI Engineer'), true);
+  assert.equal(isDevJob('Analista de Dados I'), true);
+  assert.equal(isDevJob('Engenheiro de Dados'), true);
+  // não é TI
+  assert.equal(isDevJob('Operador de Máquinas de Infraestrutura'), false);
+  assert.equal(isDevJob('Estágio de Redes Sociais'), false);
+  assert.equal(isDevJob('Professor de Rede de Ensino'), false);
+  assert.equal(isDevJob('Rede de Computadores'), true);
+});
+
+test('área da vaga: dev, TI/suporte e IA/dados', () => {
+  assert.deepEqual(classifyAreas('Desenvolvedor Java Júnior'), ['dev']);
+  assert.deepEqual(classifyAreas('Analista de Suporte N2'), ['ti']);
+  assert.deepEqual(classifyAreas('Analista de Redes Jr'), ['ti']);
+  assert.deepEqual(classifyAreas('Analista de Segurança da Informação'), ['ti']);
+  assert.deepEqual(classifyAreas('Analista de BI Pleno'), ['ti']);
+  assert.deepEqual(classifyAreas('AI Engineer'), ['dev', 'ai']);
+  assert.deepEqual(classifyAreas('Engenheiro de Dados'), ['ai']);
+  assert.deepEqual(classifyAreas('Analista de Dados I'), ['ai']);
+  // mais de uma área
+  assert.deepEqual(classifyAreas('Analista de Sistemas Java - JR'), ['dev', 'ti']);
+  assert.deepEqual(classifyAreas('Desenvolvedor Full Stack & IA'), ['dev', 'ai']);
+  assert.deepEqual(classifyAreas('Auxiliar de cozinha'), []);
+  assert.deepEqual(classifyAreas('Analista de Desenvolvimento de Negócios'), []);
 });
 
 test('escolaridade: exige superior', () => {

@@ -35,7 +35,8 @@ As vagas aparecem enquanto a atualização acontece: cada fonte que termina já 
 - Sem exigir ensino superior
 - Obrigatório citar ensino médio ou técnico
 - Obrigatório informar o salário, com valor mínimo
-- Site, data de publicação, só vagas novas, só vagas de desenvolvimento
+- Área: desenvolvimento, TI/suporte (redes, infraestrutura, segurança, BI) ou IA/dados (todas vêm marcadas)
+- Site, data de publicação, só vagas novas, só vagas de TI e IA
 - Esconder vagas em inglês, exclusivas PCD ou exclusivas para mulheres (as três vêm ligadas)
 - Esconder banco de talentos (vem desligado): cadastros para vagas futuras, marcados com a etiqueta "Banco de talentos"
 
