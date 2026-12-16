@@ -6,6 +6,7 @@ const os = require('os');
 const { refresh, cancelRefresh, getStatus, loadData } = require('./lib/refresh');
 const { createStore } = require('./lib/applied');
 const linkedinAuth = require('./lib/linkedin-auth');
+const { pickEncoding, encode } = require('./lib/compress');
 const applied = createStore();
 // vagas escondidas: mesmo formato das candidaturas, em outro arquivo
 const hidden = createStore(path.join(__dirname, 'data', 'escondidas.json'));
@@ -38,9 +39,54 @@ const json = (res, code, body) => {
   res.end(JSON.stringify(body));
 };
 
+// Resposta comprimida (br/gzip) quando o cliente aceita; `body` é um Buffer ou a Promise de um.
+const send = async (res, type, encoding, body) => {
+  try {
+    const buf = await body;
+    const headers = { 'content-type': type, 'cache-control': 'no-store', vary: 'accept-encoding', 'content-length': buf.length };
+    if (encoding !== 'identity') headers['content-encoding'] = encoding;
+    res.writeHead(200, headers);
+    res.end(buf);
+  } catch (e) {
+    console.error('Falha ao montar a resposta:', e);
+    if (!res.headersSent) json(res, 500, { error: 'erro interno' });
+  }
+};
+
+// /api/jobs tem ~9 MB de JSON: ler, montar e comprimir custa ~0,1–0,3 s. O resultado pronto fica
+// guardado até algum arquivo de dados mudar (atualização, candidatura, vaga escondida).
+// Sem compressão não guarda (seriam 9 MB a mais na memória por um cliente raro).
+const JOBS_FILE = path.join(__dirname, 'data', 'jobs.json');
+const stamp = (file) => {
+  try {
+    const s = fs.statSync(file);
+    return `${s.mtimeMs}:${s.size}`;
+  } catch {
+    return '-';
+  }
+};
+let jobsCache = { key: null, bodies: new Map() };
+function jobsBody(encoding) {
+  const key = [JOBS_FILE, applied.file, hidden.file].map(stamp).join('|');
+  if (key !== jobsCache.key) jobsCache = { key, bodies: new Map() };
+  const cached = jobsCache.bodies.get(encoding);
+  if (cached) return cached;
+  const raw = Buffer.from(JSON.stringify({ ...loadData(), applied: applied.load(), hidden: hidden.load() }));
+  const body = encode(raw, encoding);
+  if (encoding !== 'identity') {
+    const { bodies } = jobsCache;
+    bodies.set(encoding, body);
+    body.catch(() => bodies.delete(encoding));
+  }
+  return body;
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/api/jobs' && req.method === 'GET') return json(res, 200, { ...loadData(), applied: applied.load(), hidden: hidden.load() });
+  if (url.pathname === '/api/jobs' && req.method === 'GET') {
+    const encoding = pickEncoding(req.headers['accept-encoding']);
+    return send(res, 'application/json; charset=utf-8', encoding, jobsBody(encoding));
+  }
   // POST /api/applied { id, applied } e POST /api/hidden { id, hidden }: marca ou desmarca
   const marks = { '/api/applied': ['applied', applied], '/api/hidden': ['hidden', hidden] };
   if (marks[url.pathname] && req.method === 'POST') {
@@ -81,8 +127,10 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(PUBLIC)) return json(res, 403, { error: 'proibido' });
   fs.readFile(file, (err, buf) => {
     if (err) return json(res, 404, { error: 'não encontrado' });
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-    res.end(buf);
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    // só texto vale a pena comprimir (ícones e afins já são pequenos ou comprimidos)
+    const encoding = /^text\/|svg/.test(type) ? pickEncoding(req.headers['accept-encoding']) : 'identity';
+    send(res, type, encoding, encode(buf, encoding));
   });
 });
 
