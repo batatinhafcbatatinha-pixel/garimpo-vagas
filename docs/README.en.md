@@ -4,7 +4,7 @@
 
 A local indexer of junior dev jobs and public IT civil service exams. It shows everything on a website with filters, in two tabs:
 
-- **Vagas (Jobs):** Gupy, LinkedIn, InfoJobs, Glassdoor, Indeed, Sólides, Catho, Empregos.com.br, Vagas.com, BNE, GeekHunter, Programathor, Remotar, Trampos, 99jobs and APInfo
+- **Vagas (Jobs):** Gupy, LinkedIn, InfoJobs, Glassdoor, Indeed, Sólides, Catho, Empregos.com.br, Vagas.com, BNE, GeekHunter, Programathor, Remotar, Trampos, 99jobs, APInfo and PUCRS Carreiras
 - **Concursos (Exams):** PCI Concursos, Porto Alegre City Hall, CIEE-RS and national CIEE (public exams, selection processes and internships at public agencies)
 
 > There is also a published version, updated automatically once a day: https://batatinhafcbatatinha-pixel.github.io/garimpo-vagas/ (code in the `site` branch, see [Published version](#published-version)).
@@ -71,6 +71,7 @@ The `.github/workflows/pages.yml` workflow lives here on `main` because GitHub o
 ## Limits
 
 - On PCI Concursos, education level and salary apply to the whole exam, not just the IT position.
+- PUCRS Carreiras posts jobs from every field (law, sales, engineering...), almost all internships. They all come in a single request and the IT filter picks the tech ones. The company name is removed from the job title so it doesn't fool that filter ("Lydia Sistemas" doesn't make a customer service job an IT job).
 
 - Indeed refuses ordinary HTTP clients, so it is fetched through Edge (or Chrome) in headless mode, without opening a window. Each search takes about 7 s. Without an installed browser, or if Indeed blocks anyway, the site offers links to open the search directly there.
 - Glassdoor refuses automated browsers and the Node HTTP client, so it is fetched with `curl` (included in Windows 10+). It reads up to 5 pages per search and the full description through the internal APIs the site itself uses; up to 500 new descriptions per update, the rest come in the next one. When Glassdoor shows the anti-bot check, the source appears as blocked and keeps the jobs from the previous update.

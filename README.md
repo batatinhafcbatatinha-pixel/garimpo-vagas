@@ -5,7 +5,7 @@
 
 Indexador local de vagas de dev júnior e de concursos públicos de TI. Mostra tudo em um site com filtros, em duas abas:
 
-- **Vagas:** Gupy, LinkedIn, InfoJobs, Glassdoor, Indeed, Sólides, Catho, Empregos.com.br, Vagas.com, BNE, GeekHunter, Programathor, Remotar, Trampos, 99jobs e APInfo
+- **Vagas:** Gupy, LinkedIn, InfoJobs, Glassdoor, Indeed, Sólides, Catho, Empregos.com.br, Vagas.com, BNE, GeekHunter, Programathor, Remotar, Trampos, 99jobs, APInfo e PUCRS Carreiras
 - **Concursos:** PCI Concursos, Prefeitura de Porto Alegre, CIEE-RS e CIEE nacional (concursos, processos seletivos e estágios em órgãos públicos)
 
 > Também existe uma versão publicada, atualizada sozinha uma vez por dia: https://batatinhafcbatatinha-pixel.github.io/garimpo-vagas/ (código no branch `site`, veja [Versão publicada](#versão-publicada)).
@@ -72,6 +72,7 @@ O workflow `.github/workflows/pages.yml` fica aqui no `main` porque o GitHub só
 ## Limites
 
 - No PCI Concursos, escolaridade e salário valem para o concurso inteiro, não só para o cargo de TI.
+- A PUCRS Carreiras publica vagas de todas as áreas (direito, vendas, engenharia...), quase todas de estágio. Vêm todas numa requisição só e o filtro de TI separa as de tecnologia. O nome da empresa sai do título da vaga para não confundir esse filtro ("Lydia Sistemas" não faz de uma vaga de atendimento uma vaga de TI).
 
 - O Indeed recusa clientes HTTP comuns, então é buscado pelo Edge (ou Chrome) em modo headless, sem abrir janela. Cada busca leva uns 7 s. Sem navegador instalado ou se o Indeed bloquear mesmo assim, o site oferece links para abrir a busca direto lá.
 - O Glassdoor recusa navegador automatizado e o cliente HTTP do Node, então é buscado pelo `curl` (vem no Windows 10+). Lê até 5 páginas por busca e a descrição completa pelas APIs internas que o próprio site usa; até 500 descrições novas por atualização, o resto vem na seguinte. Quando o Glassdoor mostra a verificação anti-robô, a fonte aparece como bloqueada e mantém as vagas da atualização anterior.
