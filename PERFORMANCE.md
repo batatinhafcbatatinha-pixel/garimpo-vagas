@@ -45,6 +45,17 @@ thread-pool thread, the event loop stays free); every later request and every by
 On loopback the transfer of 9.4 MB is almost free, so the end-to-end gain on a phone/TV over Wi-Fi is larger than
 the loopback numbers show, but it was not measured here (no second device).
 
+The table above was measured on top of b6b731a, whose classifier version matched the saved data. Re-measured on
+top of 6a3a2cd (classifier `VERSION` 6, same `data/` saved by version 5): until the next refresh, `loadData()`
+re-classifies every saved job on each call, so the uncached endpoint gets much slower and the cache matters more
+(2 interleaved runs × 10 requests, median):
+
+| Metric (stale saved data, VERSION 5 → 6) | Before (6a3a2cd) | After |
+| --- | --- | --- |
+| `/api/jobs` latency, repeat request (br) | 440–458 ms | 5.7–6.5 ms |
+| `/api/jobs` latency, first request after data changed (br) | 588–869 ms | 795–881 ms |
+| `/api/jobs` bytes on the wire (br) | 9,459,825 | 1,681,806 |
+
 ### How to reproduce
 
 ```sh
