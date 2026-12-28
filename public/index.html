@@ -159,31 +159,54 @@ h1, h2, h3 { font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif; m
 .pager { display: flex; justify-content: center; margin: 18px 0 40px; }
 .filters-toggle { display: none; }
 
+/* só agrupam no celular; no computador os filhos entram direto no layout de sempre */
+.src-list, .src-info { display: contents; }
+
 @media (max-width: 880px) {
-  .wrap { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; }
-  .top-in { padding: 10px 16px; flex-wrap: wrap; gap: 10px; }
-  .brand b { display: none; }
-  .tabs { order: 2; flex: 1; }
-  .tabs { flex-basis: 100%; }
-  .tabs button { flex: 1; padding: 0 6px; font-size: 14px; }
+  .wrap { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; gap: 14px; }
+  /* topo em 3 linhas. A primeira (marca e tema) some ao rolar: 54px = 10 + 44.
+     Ficam presas só as abas e a busca. */
+  .top { top: -54px; }
+  .top-in { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+  .brand { margin-right: auto; }
+  #theme { order: 1; }
+  .tabs { order: 5; flex: 0 0 100%; }
+  .tabs button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; }
+  .search { order: 6; flex: 1 1 0; }
+  .search input { text-overflow: ellipsis; }
+  .filters-toggle { order: 7; display: inline-flex; }
+
+  /* sites em duas linhas que rolam para o lado, em vez de empurrar as vagas para baixo */
+  .sources { display: block; min-width: 0; }
+  .src-list { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 160px; gap: 8px; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .src-list::-webkit-scrollbar { display: none; }
+  .src { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 0 7px; padding: 6px 10px; border-radius: 12px; text-align: left; font-size: 13px; line-height: 1.35; }
+  .src > b, .src > span { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .src i { grid-row: 1; grid-column: 1; align-self: center; }
+  .src span { font-size: 11px; }
+  .src-info { display: block; }
+  .updated { display: block; margin: 6px 0 0; font-size: 12px; }
+
+  .filters { position: static; max-height: none; display: none; scroll-margin-top: 126px; }
+  .filters.show { display: block; }
+  .notice a { white-space: normal; display: inline-block; }
 }
 @media (max-width: 520px) {
   /* quatro abas no celular: sem os números e com letra menor para caber */
   .tabs button { padding: 0 2px; font-size: 12.5px; }
   .tabs small { display: none; }
-  .search { order: 3; flex-basis: 100%; }
-  .top-in .btn.primary { margin-left: auto; }
-  .filters { position: static; max-height: none; display: none; }
-  .filters.show { display: block; }
-  .filters-toggle { display: inline-flex; }
-  .updated { margin-left: 0; flex-basis: 100%; }
-  .notice a { white-space: normal; display: inline-block; }
-  .sort { margin-left: 0; }
+  .head { align-items: center; gap: 2px 10px; margin-bottom: 12px; }
+  .head p { order: 1; flex-basis: 100%; }
   .job h3 { overflow-wrap: anywhere; }
   .job { grid-template-columns: 40px minmax(0, 1fr); padding: 14px; }
   .logo { width: 40px; height: 40px; }
   .when { grid-column: 2; text-align: left; }
   .tags, .more { grid-column: 1 / -1; }
+  /* "Detalhes" na mesma linha dos botões: sobe a altura deles (32px) mais o vão da grade (4px) */
+  .acts { flex: 0 0 100%; justify-content: flex-end; position: relative; z-index: 1; pointer-events: none; }
+  .apply { height: 32px; pointer-events: auto; }
+  .more { margin-top: -36px; }
+  .more summary { line-height: 32px; }
 }
 .foot { max-width: 1280px; margin: 0 auto; padding: 0 20px 32px; color: var(--muted); font-size: 13px; }
 .foot b { color: var(--ink); font-weight: 600; }
@@ -199,6 +222,7 @@ html.tv .more .desc { max-height: none; }
 /* navegadores antigos sem "gap" em flex: espaçamento por margem */
 html.no-gap .top-in > *, html.no-gap .sources > *, html.no-gap .head > * { margin-right: 12px; margin-bottom: 6px; }
 html.no-gap .tabs > * { margin: 0; }
+html.no-gap .src-list > * { margin-right: 12px; margin-bottom: 6px; }
 html.no-gap .chips > *, html.no-gap .tags > * { margin: 0 6px 6px 0; }
 html.no-gap .tags > .acts { margin-left: auto; } html.no-gap .acts > * { margin-left: 6px; }
 html.no-gap .brand > *, html.no-gap .btn > *, html.no-gap .src > *, html.no-gap .switch > *, html.no-gap .field > *, html.no-gap .sort > *, html.no-gap .chip span > * { margin-right: 8px; }
@@ -617,8 +641,8 @@ function renderSources(all) {
 const fmtWhen = (iso) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 function renderSourcesInto(wrap, n, sources) {
   const txtOf = (s) => (s.status === 'ok' ? String(s.count) : s.status === 'bloqueado' ? 'bloqueado' : s.status === 'erro' ? 'falhou' : s.status === 'parado' ? 'parado' : '—');
-  wrap.innerHTML = sources.map((s) => `<span class="src ${s.status}" title="${esc(s.message || '')}"><i></i><b>${esc(s.name)}</b><span>${esc(txtOf(s))}</span></span>`).join('')
-    + `<span class="updated">${DATA.updatedAt ? 'Atualizado em ' + fmtWhen(DATA.updatedAt) + ' · atualiza sozinho uma vez por dia' : 'Ainda não atualizado'}</span>`;
+  wrap.innerHTML = '<div class="src-list">' + sources.map((s) => `<span class="src ${s.status}" title="${esc(s.message || '')}"><i></i><b>${esc(s.name)}</b><span>${esc(txtOf(s))}</span></span>`).join('')
+    + `</div><div class="src-info"><span class="updated">${DATA.updatedAt ? 'Atualizado em ' + fmtWhen(DATA.updatedAt) + ' · atualiza sozinho uma vez por dia' : 'Ainda não atualizado'}</span></div>`;
 
   const problems = sources.filter((s) => s.status === 'bloqueado' || s.status === 'erro');
   n.hidden = !problems.length;
@@ -690,7 +714,11 @@ $('#filters').addEventListener('change', (e) => {
 $('#salMin').addEventListener('input', (e) => { F.salMin = e.target.value; changed(); });
 $('#sort').onchange = (e) => { F.sort = e.target.value; changed(); };
 $('#moreBtn').onclick = () => { shown += 40; render(); };
-$('#toggleFilters').onclick = () => $(TAB === 'concursos' ? '#cFilters' : '#filters').classList.toggle('show');
+$('#toggleFilters').onclick = () => {
+  const el = $(TAB === 'concursos' ? '#cFilters' : '#filters');
+  // o botão fica preso no topo: abrindo no meio da lista, leva a tela até os filtros
+  if (el.classList.toggle('show')) el.scrollIntoView({ block: 'start' });
+};
 $('#theme').onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const next = cur === 'dark' ? 'light' : 'dark';
