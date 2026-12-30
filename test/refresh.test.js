@@ -30,3 +30,11 @@ test('build: vagas de empresa confidencial com o mesmo título não viram uma s�
   lists[at('catho')] = [job('catho', '7', 'Desenvolvedor', 'Confidencial')];
   assert.deepStrictEqual(build(lists, new Map(), NOW).jobs.map((j) => j.id).sort(), ['bne:1', 'bne:2', 'bne:3', 'catho:7']);
 });
+
+test('failMessage: site fora do ar e timeout viram mensagem clara', () => {
+  const { failMessage } = require('../lib/refresh');
+  assert.match(failMessage(Object.assign(new Error('HTTP 502'), { status: 502 })), /fora do ar.*502/);
+  assert.match(failMessage(new DOMException('aborted', 'TimeoutError')), /demorou demais/);
+  assert.strictEqual(failMessage(Object.assign(new Error('bloqueou'), { blocked: true })), 'bloqueou');
+  assert.strictEqual(failMessage(new Error('x')), 'Falhou: x');
+});
