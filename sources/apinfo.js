@@ -60,7 +60,7 @@ function parsePage(html) {
   return { jobs, page: Number(pg[1]) || 1, pages: Number(pg[2]) || 1, form };
 }
 
-async function post(fields) {
+async function postOnce(fields) {
   const res = await fetch(URL, {
     method: 'POST',
     body: new URLSearchParams(fields),
@@ -73,10 +73,24 @@ async function post(fields) {
   return html;
 }
 
+// O site às vezes trava por alguns segundos: repete em timeout, queda de conexão e 5xx.
+// Cota esgotada e 4xx não se repetem (só gastariam mais consultas).
+async function post(fields, { retries = 2, wait = 3000 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await postOnce(fields);
+    } catch (e) {
+      if (attempt >= retries || e.quota || (e.status && e.status < 500)) throw e;
+      await sleep(wait * (attempt + 1));
+    }
+  }
+}
+
 module.exports = {
   id: 'apinfo',
   name: 'APInfo',
   parsePage,
+  post,
   async fetchJobs(progress, cache) {
     const found = new Map();
     let form = [['tcv', '1'], ['pag', '1'], ['keyw', ''], ['onde', '1'], ['andor', '1'], ...FILTER];
