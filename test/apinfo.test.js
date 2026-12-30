@@ -57,3 +57,21 @@ test('página sem vagas (ex.: erro do site)', () => {
   assert.deepStrictEqual(r.jobs, []);
   assert.strictEqual(r.form, null);
 });
+
+test('post repete depois de timeout e 5xx, mas não quando a cota acabou', async (t) => {
+  const { post } = require('../sources/apinfo');
+  const replies = [
+    () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); },
+    () => new Response('', { status: 503 }),
+    () => new Response('pagina'),
+  ];
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => replies[calls++]());
+  assert.strictEqual(await post([], { wait: 0 }), 'pagina');
+  assert.strictEqual(calls, 3);
+
+  calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => { calls++; return new Response('seu limite de consultas acabou'); });
+  await assert.rejects(post([], { wait: 0 }), { quota: true });
+  assert.strictEqual(calls, 1);
+});
