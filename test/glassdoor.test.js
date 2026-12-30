@@ -25,3 +25,9 @@ test('vaga no formato da API do Glassdoor (páginas seguintes)', () => {
   assert.strictEqual(j.description, 'Node … SQL');
   assert.strictEqual(mapListing({ jobview: { header: {}, job: {} } }, {}), null);
 });
+
+test('oferece links para abrir a busca no site quando bloqueado', () => {
+  const { manualLinks } = require('../sources/glassdoor');
+  assert.strictEqual(manualLinks.length, 4);
+  assert.ok(manualLinks.every((l) => l.label && l.url.startsWith('https://www.glassdoor.com.br/Vaga/')));
+});
