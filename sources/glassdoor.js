@@ -165,6 +165,7 @@ module.exports = {
   parseListings,
   parsePage,
   mapListing,
+  manualLinks: PLACES.flatMap((p) => TERMS.slice(0, 2).map((t) => ({ label: `${t} · ${p.remote ? 'remoto' : 'Porto Alegre'}`, url: search(p, t).url }))),
   async fetchJobs(progress, cache = {}) {
     // começa pelo curl; no primeiro bloqueio, o resto da atualização vai pelo navegador
     let viaBrowser = false;
