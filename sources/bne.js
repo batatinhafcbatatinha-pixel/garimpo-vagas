@@ -106,11 +106,11 @@ module.exports = {
           await sleep(400);
         }
       } catch (e) {
-        errors.push(e.message);
+        errors.push(e);
       }
       progress(`${++done}/${SEARCHES.length} buscas · ${byId.size} vagas`);
     });
-    if (errors.length === SEARCHES.length) throw new Error(errors[0]);
+    if (errors.length === SEARCHES.length) throw errors[0]; // o erro original leva o status HTTP
 
     const jobs = [...byId.values()];
     // só abre as que parecem de dev (a busca por área traz suporte, redes etc.)
